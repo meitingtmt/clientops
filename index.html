@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ClientOps — Contract Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f5f4f1;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border2: #d0cec4;
+  --text: #1a1916;
+  --text2: #6b6860;
+  --text3: #9e9c96;
+  --accent: #4f46e5;
+  --accent-light: #eeeeff;
+  --accent-text: #3730a3;
+  --green: #16a34a; --green-bg: #f0fdf4; --green-border: #bbf7d0;
+  --amber: #d97706; --amber-bg: #fffbeb; --amber-border: #fde68a;
+  --red: #dc2626; --red-bg: #fef2f2; --red-border: #fecaca;
+  --blue: #2563eb; --blue-bg: #eff6ff; --blue-border: #bfdbfe;
+  --purple: #7c3aed; --purple-bg: #f5f3ff; --purple-border: #ddd6fe;
+  --teal: #0d9488; --teal-bg: #f0fdfa; --teal-border: #99f6e4;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+/* LOGIN SCREEN */
+#login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+}
+.login-box {
+  background: white; border-radius: 20px; padding: 40px; width: 480px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo-name { font-size: 26px; font-weight: 600; color: #1e1b4b; letter-spacing: -0.5px; }
+.login-logo-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+.login-title { font-size: 16px; font-weight: 500; margin-bottom: 6px; color: var(--text2); text-align: center; }
+.demo-accounts { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.demo-card {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  cursor: pointer; transition: all 0.15s; background: var(--surface);
+}
+.demo-card:hover { border-color: var(--accent); background: var(--accent-light); }
+.demo-card.selected { border-color: var(--accent); background: var(--accent-light); }
+.demo-av {
+  width: 38px; height: 38px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.demo-info { flex: 1; }
+.demo-name { font-size: 14px; font-weight: 500; }
+.demo-role { font-size: 12px; color: var(--text3); }
+.demo-email { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.role-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0;
+}
+.login-btn {
+  width: 100%; margin-top: 20px; padding: 13px; border-radius: var(--radius);
+  background: var(--accent); color: white; border: none; font-size: 15px;
+  font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer;
+  transition: background 0.15s;
+}
+.login-btn:hover { background: #4338ca; }
+.login-btn:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; }
+
+/* APP SHELL */
+#app { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 54px; background: #1e1b4b; color: white; flex-shrink: 0;
+}
+.topnav-logo { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; color: white; }
+.topnav-logo span { color: #a5b4fc; }
+.topnav-right { display: flex; align-items: center; gap: 12px; }
+.topnav-user { display: flex; align-items: center; gap: 8px; }
+.topnav-av {
+  width: 30px; height: 30px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+}
+.topnav-info { text-align: right; }
+.topnav-name { font-size: 13px; font-weight: 500; color: white; }
+.topnav-role { font-size: 11px; color: #a5b4fc; }
+.switch-btn {
+  padding: 5px 12px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.2);
+  background: transparent; color: white; font-size: 12px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+}
+.switch-btn:hover { background: rgba(255,255,255,0.1); }
+
+.app-body { display: flex; flex: 1; overflow: hidden; }
+.sidebar {
+  width: 210px; flex-shrink: 0; background: var(--surface);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.sb-sec { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); padding: 14px 14px 4px; }
+.ni {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+  cursor: pointer; color: var(--text2); font-size: 13px;
+  border-left: 2px solid transparent; transition: all 0.12s;
+}
+.ni:hover { background: var(--bg); color: var(--text); }
+.ni.on { background: var(--accent-light); color: var(--accent-text); border-left: 2px solid var(--accent); font-weight: 500; }
+.ni-ic { width: 16px; text-align: center; flex-shrink: 0; }
+.bk {
+  margin-left: auto; font-size: 10px; font-weight: 600; padding: 1px 6px;
+  border-radius: 10px; background: var(--accent); color: white; flex-shrink: 0;
+}
+.bk.am { background: var(--amber); }
+.sb-user {
+  margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.pagebar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 22px; border-bottom: 1px solid var(--border);
+  background: var(--surface); flex-shrink: 0;
+}
+.pagebar-title { font-size: 16px; font-weight: 600; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: white; font-size: 13px; cursor: pointer; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.12s;
+}
+.btn:hover { background: var(--bg); border-color: var(--border2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.btn.primary:hover { background: #4338ca; }
+.btn.sm { padding: 4px 10px; font-size: 12px; }
+.btn.danger { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+.content { flex: 1; overflow-y: auto; padding: 20px 22px; }
+.pg { display: none; } .pg.on { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.ct { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 16px; }
+.stat { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; }
+.stat-l { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.stat-v { font-size: 22px; font-weight: 600; }
+.stat-s { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ALERTS */
+.al {
+  padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px;
+  margin-bottom: 14px; border-left: 3px solid; display: flex; gap: 8px; align-items: flex-start;
+}
+.al.w { background: var(--amber-bg); color: #92400e; border-color: var(--amber); }
+.al.i { background: var(--blue-bg); color: #1e40af; border-color: var(--blue); }
+.al.s { background: var(--green-bg); color: #166534; border-color: var(--green); }
+.al.d { background: var(--red-bg); color: #991b1b; border-color: var(--red); }
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 600; font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg); }
+
+/* PILLS */
+.pill { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.p-act { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.p-pnd { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.p-exp { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.p-drft { background: var(--bg); color: var(--text2); border: 1px solid var(--border); }
+.p-rev { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+.p-pur { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+.p-teal { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+
+/* FORM */
+.fg { display: flex; flex-direction: column; gap: 4px; }
+.fg label { font-size: 12px; font-weight: 500; color: var(--text2); }
+.fg input, .fg select, .fg textarea {
+  padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: white; font-size: 13px; font-family: 'DM Sans', sans-serif;
+  color: var(--text); outline: none; transition: border 0.12s;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--accent); }
+
+/* WIZARD STEPS */
+.ws { display: flex; align-items: center; margin-bottom: 22px; }
+.wst { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.wc {
+  width: 30px; height: 30px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+  border: 1.5px solid var(--border2); background: var(--bg); color: var(--text3); flex-shrink: 0;
+}
+.wc.dn { background: var(--accent); color: white; border-color: var(--accent); }
+.wc.cu { background: var(--accent-light); color: var(--accent-text); border-color: var(--accent); }
+.wlb { font-size: 10px; color: var(--text3); text-align: center; white-space: nowrap; }
+.wln { flex: 1; height: 1px; background: var(--border); margin-bottom: 16px; }
+.wln.dn { background: var(--accent); }
+
+/* TABS */
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.tab { padding: 8px 16px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 13px; font-weight: 500; }
+.tab.on { color: var(--accent-text); border-bottom: 2px solid var(--accent); }
+
+/* ROUTING CARD */
+.rc {
+  display: flex; align-items: center; gap: 10px; padding: 11px 13px;
+  border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px;
+  background: white;
+}
+.av {
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 600; flex-shrink: 0; font-size: 11px;
+}
+
+/* DIFF BOXES */
+.dbox { flex: 1; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; }
+.dold { background: var(--red-bg); color: #991b1b; text-decoration: line-through; border: 1px solid var(--red-border); }
+.dnew { background: var(--green-bg); color: #166534; border: 1px solid var(--green-border); }
+.dlbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); margin-bottom: 4px; }
+
+/* UPLOAD ZONE */
+.uz {
+  border: 2px dashed var(--border2); border-radius: var(--radius);
+  padding: 28px; text-align: center; cursor: pointer; transition: all 0.15s;
+}
+.uz:hover { border-color: var(--accent); background: var(--accent-light); }
+.dbar { height: 4px; background: var(--bg); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.dfill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+/* REMINDER ITEMS */
+.dl { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.dl:last-child { border-bottom: none; }
+.dk { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; }
+.d18 { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.d9 { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.d3 { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+/* APPROVAL QUEUE */
+.approval-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px;
+  border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; background: white;
+}
+.approval-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+/* SEARCH */
+.search-input {
+  padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: white; font-size: 13px; font-family: 'DM Sans', sans-serif;
+  color: var(--text); outline: none; width: 200px;
+}
+.search-input:focus { border-color: var(--accent); }
+
+/* MISC */
+.section-note { font-size: 12px; color: var(--text3); margin-bottom: 14px; font-style: italic; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.access-denied {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 300px; color: var(--text3); gap: 8px;
+}
+.access-denied .icon { font-size: 40px; }
+.access-denied h3 { font-size: 16px; color: var(--text2); }
+
+.progress-steps { display: flex; gap: 0; margin-bottom: 20px; }
+.ps { flex: 1; padding: 8px 10px; background: var(--bg); font-size: 11px; font-weight: 600; text-align: center; color: var(--text3); border: 1px solid var(--border); }
+.ps:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.ps:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.ps.done { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+.ps.current { background: var(--accent-light); color: var(--accent-text); border-color: var(--accent); }
+
+.empty-state { text-align: center; padding: 40px; color: var(--text3); }
+
+/* SCROLL STYLE */
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-name">Client<span style="color:#4f46e5">Ops</span></div>
+      <div class="login-logo-sub">Contract Management Portal &bull; Demo Environment</div>
+    </div>
+    <div class="login-title">Select a demo account to continue</div>
+    <div class="demo-accounts">
+
+      <div class="demo-card" onclick="selectAccount(this,'sa')" data-key="sa">
+        <div class="demo-av" style="background:#eff6ff;color:#2563eb">SA</div>
+        <div class="demo-info">
+          <div class="demo-name">Sarah Ang</div>
+          <div class="demo-email">sarah.ang@clientops.sg</div>
+        </div>
+        <span class="role-badge" style="background:#eff6ff;color:#1e40af">Account Manager</span>
+      </div>
+
+      <div class="demo-card" onclick="selectAccount(this,'jl')" data-key="jl">
+        <div class="demo-av" style="background:#f0fdf4;color:#16a34a">JL</div>
+        <div class="demo-info">
+          <div class="demo-name">John Lim</div>
+          <div class="demo-email">john.lim@clientops.sg</div>
+        </div>
+        <span class="role-badge" style="background:#f0fdf4;color:#166534">Sales Executive</span>
+      </div>
+
+      <div class="demo-card" onclick="selectAccount(this,'hm')" data-key="hm">
+        <div class="demo-av" style="background:#f5f3ff;color:#7c3aed">LR</div>
+        <div class="demo-info">
+          <div class="demo-name">Linda Raj</div>
+          <div class="demo-email">linda.raj@clientops.sg</div>
+        </div>
+        <span class="role-badge" style="background:#f5f3ff;color:#6d28d9">HR/Payroll Manager</span>
+      </div>
+
+      <div class="demo-card" onclick="selectAccount(this,'po')" data-key="po">
+        <div class="demo-av" style="background:#f0fdfa;color:#0d9488">TW</div>
+        <div class="demo-info">
+          <div class="demo-name">Tan Wei Ming</div>
+          <div class="demo-email">tan.wm@clientops.sg</div>
+        </div>
+        <span class="role-badge" style="background:#f0fdfa;color:#0f766e">Payroll Officer</span>
+      </div>
+
+      <div class="demo-card" onclick="selectAccount(this,'hg')" data-key="hg">
+        <div class="demo-av" style="background:#fff7ed;color:#c2410c">JT</div>
+        <div class="demo-info">
+          <div class="demo-name">John Tan</div>
+          <div class="demo-email">john.tan@clientops.sg</div>
+        </div>
+        <span class="role-badge" style="background:#fff7ed;color:#9a3412">Hiring Manager</span>
+      </div>
+
+      <div class="demo-card" onclick="selectAccount(this,'mg')" data-key="mg">
+        <div class="demo-av" style="background:#1e1b4b;color:#a5b4fc">DC</div>
+        <div class="demo-info">
+          <div class="demo-name">David Chan</div>
+          <div class="demo-email">david.chan@clientops.sg</div>
+        </div>
+        <span class="role-badge" style="background:#1e1b4b;color:#a5b4fc">Top Management</span>
+      </div>
+
+    </div>
+    <button class="login-btn" id="login-btn" disabled onclick="doLogin()">Select an account above to continue</button>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="app" style="display:none;flex-direction:column;height:100vh">
+  <div class="topnav">
+    <div class="topnav-logo">Client<span>Ops</span> <span style="font-size:12px;color:#818cf8;font-weight:400;margin-left:8px">Contract Management Portal</span></div>
+    <div class="topnav-right">
+      <div class="topnav-user">
+        <div class="topnav-info">
+          <div class="topnav-name" id="nav-name"></div>
+          <div class="topnav-role" id="nav-role"></div>
+        </div>
+        <div class="topnav-av" id="nav-av"></div>
+      </div>
+      <button class="switch-btn" onclick="doLogout()">&#8635; Switch account</button>
+    </div>
+  </div>
+  <div class="app-body">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="pagebar">
+        <span class="pagebar-title" id="page-title">Dashboard</span>
+        <div class="actions" id="page-actions"></div>
+      </div>
+      <div class="content" id="main-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const ACCOUNTS = {
+  sa: { name:'Sarah Ang', email:'sarah.ang@clientops.sg', role:'Account Manager', roleKey:'am', initials:'SA', avBg:'#eff6ff', avColor:'#2563eb' },
+  jl: { name:'John Lim', email:'john.lim@clientops.sg', role:'Sales Executive', roleKey:'sales', initials:'JL', avBg:'#f0fdf4', avColor:'#16a34a' },
+  hm: { name:'Linda Raj', email:'linda.raj@clientops.sg', role:'HR / Payroll Manager', roleKey:'hrm', initials:'LR', avBg:'#f5f3ff', avColor:'#7c3aed' },
+  po: { name:'Tan Wei Ming', email:'tan.wm@clientops.sg', role:'Payroll Officer', roleKey:'po', initials:'TW', avBg:'#f0fdfa', avColor:'#0d9488' },
+  hg: { name:'John Tan', email:'john.tan@clientops.sg', role:'Hiring Manager', roleKey:'hm', initials:'JT', avBg:'#fff7ed', avColor:'#c2410c' },
+  mg: { name:'David Chan', email:'david.chan@clientops.sg', role:'Top Management', roleKey:'mg', initials:'DC', avBg:'#1e1b4b', avColor:'#a5b4fc' }
+};
+
+const NAV = {
+  am:    [['Overview','dash','◈','Dashboard'],['Clients','intake','＋','New Client Intake'],['','clients','▤','All Clients'],['Agreements','gen','✦','Generate Agreement'],['','cmp','⇄','Compare & Review|2am'],['Workflows','rem','◷','Expiry Reminders|4am']],
+  sales: [['Overview','dash','◈','Dashboard'],['Clients','intake','＋','New Client Intake'],['','clients','▤','All Clients']],
+  hrm:   [['Overview','dash','◈','Dashboard'],['Workflows','hr','⇢','HR / Payroll Routing|3'],['','newhire','👤','New Hire Packages|5'],['','clients','▤','All Clients']],
+  po:    [['Overview','dash','◈','Dashboard'],['My Work','mywork','◉','My Assigned Clients'],['','newhire','👤','Hire Packages to Review']],
+  hm:    [['Overview','dash','◈','Dashboard'],['New Hires','submitpkg','＋','Submit Hire Package'],['','mysubmit','◉','My Submissions']],
+  mg:    [['Overview','dash','◈','Dashboard'],['Approvals','approvals','⚑','Agreement Approvals|2'],['Agreements','gen','✦','Generate Agreement'],['','cmp','⇄','Compare & Review'],['Clients','clients','▤','All Clients'],['Workflows','rem','◷','Expiry Reminders']]
+};
+
+let currentUser = null;
+let selectedKey = null;
+
+function selectAccount(el, key) {
+  document.querySelectorAll('.demo-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedKey = key;
+  const btn = document.getElementById('login-btn');
+  btn.disabled = false;
+  btn.textContent = 'Continue as ' + ACCOUNTS[key].name + ' →';
+}
+
+function doLogin() {
+  if (!selectedKey) return;
+  currentUser = ACCOUNTS[selectedKey];
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  renderApp();
+}
+
+function doLogout() {
+  currentUser = null; selectedKey = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.querySelectorAll('.demo-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('login-btn').disabled = true;
+  document.getElementById('login-btn').textContent = 'Select an account above to continue';
+}
+
+function renderApp() {
+  const u = currentUser;
+  document.getElementById('nav-name').textContent = u.name;
+  document.getElementById('nav-role').textContent = u.role;
+  const avEl = document.getElementById('nav-av');
+  avEl.textContent = u.initials;
+  avEl.style.background = u.avBg;
+  avEl.style.color = u.avColor;
+
+  // Build sidebar
+  const sb = document.getElementById('sidebar');
+  const navItems = NAV[u.roleKey];
+  let html = '';
+  navItems.forEach(([sec, id, icon, label]) => {
+    const parts = label.split('|');
+    const lbl = parts[0];
+    const badge = parts[1] || '';
+    if (sec) html += `<div class="sb-sec">${sec}</div>`;
+    html += `<div class="ni" onclick="showPage('${id}',this)" id="nav-${id}">
+      <span class="ni-ic">${icon}</span>${lbl}
+      ${badge ? `<span class="bk ${badge.match(/[a-z]/) ? 'am' : ''}">${badge.replace(/[a-z]/g,'')}</span>` : ''}
+    </div>`;
+  });
+  html += `<div class="sb-user">
+    <div class="av" style="width:28px;height:28px;background:${u.avBg};color:${u.avColor}">${u.initials}</div>
+    <div><div style="font-size:12px;font-weight:500">${u.name}</div><div style="font-size:10px;color:var(--text3)">${u.role}</div></div>
+  </div>`;
+  sb.innerHTML = html;
+
+  // Show first page
+  const firstPage = navItems[0][1];
+  showPage(firstPage, document.getElementById('nav-'+firstPage));
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  if (el) el.classList.add('on');
+  const titles = {
+    dash:'Dashboard', intake:'New Client Intake', clients:'All Clients', gen:'Generate Agreement',
+    cmp:'Compare & Review', hr:'HR / Payroll Routing', newhire:'New Hire Packages',
+    rem:'Expiry Reminders', approvals:'Agreement Approvals', mywork:'My Assigned Clients',
+    mysubmit:'My Submissions', submitpkg:'Submit Hire Package'
+  };
+  document.getElementById('page-title').textContent = titles[id] || id;
+  renderPage(id);
+}
+
+function renderPage(id) {
+  const c = document.getElementById('main-content');
+  const act = document.getElementById('page-actions');
+  act.innerHTML = '';
+  const role = currentUser.roleKey;
+
+  if (id === 'dash') { c.innerHTML = pageDashboard(role); }
+  else if (id === 'intake') { c.innerHTML = pageIntake(); act.innerHTML = `<button class="btn">Save draft</button><button class="btn primary">Submit</button>`; }
+  else if (id === 'clients') { c.innerHTML = pageClients(); }
+  else if (id === 'gen') { c.innerHTML = pageGenerate(); act.innerHTML = `<button class="btn">Preview PDF</button><button class="btn primary">Generate & send</button>`; }
+  else if (id === 'cmp') { c.innerHTML = pageCompare(role); act.innerHTML = role==='mg' ? `<button class="btn primary" onclick="alert('Escalation sent to management!')">Approve all</button>` : `<button class="btn primary">Escalate to management</button>`; }
+  else if (id === 'hr') { c.innerHTML = pageHRRouting(); }
+  else if (id === 'newhire') { c.innerHTML = pageNewHire(role); }
+  else if (id === 'rem') { c.innerHTML = pageReminders(); act.innerHTML = `<button class="btn">Configure rules</button>`; }
+  else if (id === 'approvals') { c.innerHTML = pageApprovals(); }
+  else if (id === 'mywork') { c.innerHTML = pageMyWork(); }
+  else if (id === 'mysubmit') { c.innerHTML = pageMySubmit(); }
+  else if (id === 'submitpkg') { c.innerHTML = pageSubmitPkg(); act.innerHTML = `<button class="btn primary">Submit for payroll review</button>`; }
+  else { c.innerHTML = `<div class="access-denied"><div class="icon">🔒</div><h3>Access restricted</h3><p>You don't have permission to view this page.</p></div>`; }
+}
+
+// ── PAGES ──────────────────────────────────────────────────────
+
+function pageDashboard(role) {
+  const isAM = role === 'am';
+  const isMG = role === 'mg';
+  const isHRM = role === 'hrm';
+  const isHG = role === 'hm';
+  const isPO = role === 'po';
+
+  let stats = '';
+  if (isAM || isMG) {
+    stats = `<div class="g4">
+      <div class="stat"><div class="stat-l">Active clients</div><div class="stat-v">34</div><div class="stat-s">+3 this month</div></div>
+      <div class="stat"><div class="stat-l">Agreements pending</div><div class="stat-v">7</div><div class="stat-s">Awaiting signature</div></div>
+      <div class="stat"><div class="stat-l">Expiring ≤ 6 months</div><div class="stat-v" style="color:var(--amber)">4</div><div class="stat-s">Need renewal</div></div>
+      <div class="stat"><div class="stat-l">HR routing pending</div><div class="stat-v" style="color:var(--accent)">3</div><div class="stat-s">Payroll assignment</div></div>
+    </div>`;
+  } else if (isHRM) {
+    stats = `<div class="g4">
+      <div class="stat"><div class="stat-l">Pending assignments</div><div class="stat-v" style="color:var(--accent)">3</div><div class="stat-s">Need payroll officer</div></div>
+      <div class="stat"><div class="stat-l">Hire packages pending</div><div class="stat-v" style="color:var(--amber)">5</div><div class="stat-s">Awaiting review</div></div>
+      <div class="stat"><div class="stat-l">Approved this month</div><div class="stat-v" style="color:var(--green)">8</div><div class="stat-s">Packages signed off</div></div>
+      <div class="stat"><div class="stat-l">Active payroll clients</div><div class="stat-v">12</div><div class="stat-s">Under management</div></div>
+    </div>`;
+  } else if (isPO) {
+    stats = `<div class="g4">
+      <div class="stat"><div class="stat-l">My clients</div><div class="stat-v">4</div><div class="stat-s">Assigned to me</div></div>
+      <div class="stat"><div class="stat-l">Packages to review</div><div class="stat-v" style="color:var(--amber)">2</div><div class="stat-s">Pending check</div></div>
+      <div class="stat"><div class="stat-l">Reviewed this month</div><div class="stat-v" style="color:var(--green)">6</div><div class="stat-s">Completed</div></div>
+      <div class="stat"><div class="stat-l">Next payroll run</div><div class="stat-v">28 Apr</div><div class="stat-s">BlueSky Payroll Ltd</div></div>
+    </div>`;
+  } else if (isHG) {
+    stats = `<div class="g4">
+      <div class="stat"><div class="stat-l">My submissions</div><div class="stat-v">3</div><div class="stat-s">Hire packages sent</div></div>
+      <div class="stat"><div class="stat-l">Pending review</div><div class="stat-v" style="color:var(--amber)">1</div><div class="stat-s">With payroll team</div></div>
+      <div class="stat"><div class="stat-l">Approved</div><div class="stat-v" style="color:var(--green)">1</div><div class="stat-s">Ready for sign-off</div></div>
+      <div class="stat"><div class="stat-l">Open roles</div><div class="stat-v">5</div><div class="stat-s">Active headcount</div></div>
+    </div>`;
+  }
+
+  let alerts = '';
+  if (isAM) alerts = `<div class="al w">&#9888; 2 uploaded agreements have non-standard clauses and require top management approval.</div><div class="al w">&#9888; SunBridge Corp agreement expires in 78 days — renewal review required.</div>`;
+  if (isMG) alerts = `<div class="al d">&#9888; 2 agreement deviations pending your approval before contracts can be executed.</div>`;
+  if (isHRM) alerts = `<div class="al i">&#8505; 3 new payroll clients require payroll officer assignment. 5 new hire packages are queued for review.</div>`;
+  if (isHG) alerts = `<div class="al s">&#10003; Ahmad Faris's hire package has been approved and is ready for sign-off.</div>`;
+
+  const recentTable = `<div class="card"><div class="ct">Recent activity</div>
+    <table><thead><tr><th>Client / Candidate</th><th>Action</th><th>Service</th><th>Status</th><th>Date</th></tr></thead><tbody>
+      <tr><td>Apex Solutions Pte Ltd</td><td>Agreement uploaded</td><td>BPO Service</td><td><span class="pill p-rev">Needs review</span></td><td>13 Apr 2026</td></tr>
+      <tr><td>Meridian HR Group</td><td>New client intake</td><td>HRSS Service</td><td><span class="pill p-pnd">Pending setup</span></td><td>12 Apr 2026</td></tr>
+      <tr><td>Pinnacle Recruit Co</td><td>Agreement generated</td><td>Recruitment</td><td><span class="pill p-act">Active</span></td><td>10 Apr 2026</td></tr>
+      <tr><td>BlueSky Payroll Ltd</td><td>HR routing assigned</td><td>Payroll</td><td><span class="pill p-pur">Assigned</span></td><td>9 Apr 2026</td></tr>
+      <tr><td>Ahmad Faris</td><td>Hire package approved</td><td>Payroll check</td><td><span class="pill p-act">Approved</span></td><td>8 Apr 2026</td></tr>
+    </tbody></table></div>`;
+
+  return stats + alerts + recentTable;
+}
+
+function pageIntake() {
+  return `
+  <div class="ws">
+    <div class="wst"><div class="wc dn">&#10003;</div><div class="wlb">Company</div></div>
+    <div class="wln dn"></div>
+    <div class="wst"><div class="wc cu">2</div><div class="wlb">Services</div></div>
+    <div class="wln"></div>
+    <div class="wst"><div class="wc">3</div><div class="wlb">Agreement</div></div>
+    <div class="wln"></div>
+    <div class="wst"><div class="wc">4</div><div class="wlb">HR Routing</div></div>
+    <div class="wln"></div>
+    <div class="wst"><div class="wc">5</div><div class="wlb">Sign-off</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Company information</div>
+    <div class="g2" style="gap:12px">
+      <div class="fg"><label>Full company name *</label><input placeholder="e.g. Apex Solutions Pte Ltd"/></div>
+      <div class="fg"><label>UEN (Unique Entity Number) *</label><input placeholder="e.g. 202012345A"/></div>
+      <div class="fg" style="grid-column:1/-1"><label>Registered address *</label><input placeholder="Block / Street / Unit, Singapore Postal Code"/></div>
+      <div class="fg"><label>Mailing address</label><input placeholder="If different from registered"/></div>
+      <div class="fg"><label>Industry</label><select><option>Select industry</option><option>Technology</option><option>Finance</option><option>Healthcare</option><option>Manufacturing</option><option>Retail</option><option>Professional Services</option></select></div>
+      <div class="fg"><label>Primary contact name *</label><input placeholder="Full name"/></div>
+      <div class="fg"><label>Contact email *</label><input type="email" placeholder="email@company.com"/></div>
+      <div class="fg"><label>Contact phone</label><input placeholder="+65 xxxx xxxx"/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Services &amp; agreement terms</div>
+    <div class="g2" style="gap:12px">
+      <div class="fg"><label>Service engaged *</label><select><option>Select service</option><option>BPO Service</option><option>HRSS Service</option><option>Recruitment Service</option><option>Payroll Service</option><option>Multiple services</option></select></div>
+      <div class="fg"><label>Account manager *</label><select><option>Sarah Ang</option><option>James Lim</option><option>Priya Kumar</option></select></div>
+      <div class="fg"><label>Agreement start date *</label><input type="date"/></div>
+      <div class="fg"><label>Agreement end date *</label><input type="date"/></div>
+      <div class="fg"><label>Payment terms *</label><select><option>Net 30</option><option>Net 45</option><option>Net 60</option><option>Upon invoice</option></select></div>
+      <div class="fg"><label>Billing frequency</label><select><option>Monthly</option><option>Quarterly</option><option>Annually</option></select></div>
+      <div class="fg" style="grid-column:1/-1"><label>Submitted by (name &amp; role) *</label><input placeholder="e.g. John Lim, Sales Executive"/></div>
+      <div class="fg" style="grid-column:1/-1"><label>Notes / special conditions</label><textarea rows="2" placeholder="Scope notes, special terms, pricing arrangements..."></textarea></div>
+    </div>
+    <div class="al i" style="margin-top:12px;margin-bottom:0">&#8505; Selecting Payroll or HRSS will auto-route this client to HR Manager for payroll officer assignment after submission.</div>
+  </div>`;
+}
+
+function pageClients() {
+  return `
+  <div class="tabs">
+    <div class="tab on">All (34)</div>
+    <div class="tab">Active (28)</div>
+    <div class="tab">Pending (4)</div>
+    <div class="tab">Expiring (4)</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+    <input class="search-input" placeholder="Search clients..."/>
+    <select style="padding:7px 10px;border-radius:6px;border:1px solid var(--border2);font-size:13px;font-family:'DM Sans',sans-serif"><option>All services</option><option>BPO Service</option><option>HRSS Service</option><option>Recruitment</option><option>Payroll</option></select>
+  </div>
+  <div class="card" style="padding:0">
+    <table><thead><tr><th>Company</th><th>UEN</th><th>Service</th><th>Agreement period</th><th>Account mgr</th><th>Headcount</th><th>Status</th><th></th></tr></thead><tbody>
+      <tr><td><strong>Apex Solutions Pte Ltd</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">202012345A</td><td>BPO Service</td><td>Jan 2025 – Dec 2026</td><td>Sarah Ang</td><td>85</td><td><span class="pill p-act">Active</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td><strong>Meridian HR Group</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">201988210B</td><td>HRSS Service</td><td>Apr 2026 – Mar 2027</td><td>James Lim</td><td>120</td><td><span class="pill p-pnd">Pending</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td><strong>SunBridge Corp</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">200345678C</td><td>BPO Service</td><td>Jul 2024 – Jun 2026</td><td>Sarah Ang</td><td>42</td><td><span class="pill p-exp">Expiring</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td><strong>BlueSky Payroll Ltd</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">201765432D</td><td>Payroll Service</td><td>Feb 2025 – Jan 2027</td><td>Priya Kumar</td><td>45</td><td><span class="pill p-act">Active</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td><strong>Pinnacle Recruit Co</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">202109876E</td><td>Recruitment</td><td>Mar 2026 – Feb 2028</td><td>James Lim</td><td>—</td><td><span class="pill p-act">Active</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td><strong>GreenStar Holdings</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">202234567F</td><td>Payroll Service</td><td>Jun 2026 – May 2028</td><td>Sarah Ang</td><td>18</td><td><span class="pill p-pnd">Pending</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td><strong>TechPath Pte Ltd</strong></td><td style="font-family:'DM Mono',monospace;font-size:11px">199812300G</td><td>HRSS Service</td><td>Aug 2024 – Jul 2026</td><td>James Lim</td><td>67</td><td><span class="pill p-exp">Expiring</span></td><td><button class="btn sm">View</button></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function pageGenerate() {
+  return `
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="ct">Agreement type</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border:1.5px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);cursor:pointer;font-size:13px;color:var(--accent-text);font-weight:500"><input type="radio" name="ag" checked style="accent-color:var(--accent)">BPO Service Agreement</label>
+          <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px"><input type="radio" name="ag" style="accent-color:var(--accent)">HRSS Service Agreement</label>
+          <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px"><input type="radio" name="ag" style="accent-color:var(--accent)">Recruitment Service Agreement</label>
+          <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px"><input type="radio" name="ag" style="accent-color:var(--accent)">Payroll Service Agreement</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Schedules to include</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)">Schedule A — Scope of Services</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)">Schedule B — Service Fees &amp; Payment</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--accent)">Schedule C — SLA &amp; KPIs</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--accent)">Schedule D — Data Protection</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--accent)">Schedule E — Transition Plan</label>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct">Client &amp; terms</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="fg"><label>Client</label><select><option>Apex Solutions Pte Ltd</option><option>Meridian HR Group</option><option>SunBridge Corp</option><option>GreenStar Holdings</option></select></div>
+          <div class="fg"><label>Effective date</label><input type="date"/></div>
+          <div class="fg"><label>Expiry date</label><input type="date"/></div>
+          <div class="fg"><label>Governing law</label><select><option>Singapore</option><option>Malaysia</option></select></div>
+          <div class="fg"><label>Authorised signatory (our side)</label><input placeholder="Director / authorised person"/></div>
+          <div class="fg"><label>Client signatory</label><input placeholder="Client director / authorised person"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Document preview</div>
+        <div style="background:var(--bg);border-radius:var(--radius-sm);padding:13px;font-size:12px;color:var(--text2);line-height:1.8">
+          <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:5px">BPO Service Agreement</div>
+          <div>Apex Solutions Pte Ltd &bull; UEN 202012345A</div>
+          <div>Effective 1 May 2026 – 30 Apr 2028</div>
+          <div>Payment: Net 30 &bull; Monthly billing</div>
+          <div>Governing law: Singapore</div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">Schedules: A, B included</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn sm">&#128196; Preview</button>
+          <button class="btn sm primary">&#8659; Download</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pageCompare(role) {
+  const canApprove = role === 'mg';
+  return `
+  <div class="al d">&#9888; 2 uploaded agreements contain non-standard clauses — ${canApprove ? 'your approval is required' : 'top management approval required'} before execution.</div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div class="ct" style="margin-bottom:2px">Apex Solutions Pte Ltd — BPO Agreement</div>
+        <div style="font-size:12px;color:var(--text2)">Uploaded 13 Apr 2026 &bull; Match score: 78%</div>
+      </div>
+      <span class="pill p-rev">Pending approval</span>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px">2 clause differences detected</div>
+    <div style="display:flex;gap:10px;margin-bottom:8px">
+      <div style="flex:1"><div class="dlbl">Client version</div><div class="dbox dold">Liability cap set at 1x annual fees. Limitation excludes consequential loss in all cases.</div></div>
+      <div style="flex:1"><div class="dlbl">Standard template</div><div class="dbox dnew">Liability cap set at 3x annual fees. Consequential loss limited to direct damages only.</div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <div style="flex:1"><div class="dlbl">Client version</div><div class="dbox dold">Termination without cause: 30-day notice period.</div></div>
+      <div style="flex:1"><div class="dlbl">Standard template</div><div class="dbox dnew">Termination without cause: 90-day notice period.</div></div>
+    </div>
+    ${canApprove
+      ? `<div style="display:flex;gap:8px"><button class="btn sm primary" onclick="alert('Approved! Contract will proceed with client version.')">Approve client version</button><button class="btn sm" onclick="alert('Rejected. Account manager notified to use standard template.')">Reject — use standard</button><div style="margin-left:auto;font-size:12px;color:var(--text3);align-self:center">Management approval required</div></div>`
+      : `<div style="display:flex;gap:8px"><button class="btn sm">Accept client version</button><button class="btn sm">Use standard template</button><button class="btn sm primary" onclick="alert('Escalated to David Chan (Top Management) for approval.')">Escalate for approval &#8599;</button></div>`
+    }
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div class="ct" style="margin-bottom:2px">Meridian HR Group — HRSS Agreement</div>
+        <div style="font-size:12px;color:var(--text2)">Uploaded 12 Apr 2026 &bull; Match score: 91%</div>
+      </div>
+      <span class="pill p-rev">Pending approval</span>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px">1 clause difference detected</div>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <div style="flex:1"><div class="dlbl">Client version</div><div class="dbox dold">Intellectual property created during engagement shall vest with the client upon full payment.</div></div>
+      <div style="flex:1"><div class="dlbl">Standard template</div><div class="dbox dnew">Intellectual property created during engagement remains with the service provider unless otherwise agreed in writing.</div></div>
+    </div>
+    ${canApprove
+      ? `<div style="display:flex;gap:8px"><button class="btn sm primary" onclick="alert('Approved! Contract will proceed with client version.')">Approve client version</button><button class="btn sm" onclick="alert('Rejected. Account manager notified to use standard template.')">Reject — use standard</button></div>`
+      : `<div style="display:flex;gap:8px"><button class="btn sm">Accept client version</button><button class="btn sm">Use standard template</button><button class="btn sm primary" onclick="alert('Escalated to David Chan (Top Management) for approval.')">Escalate for approval &#8599;</button></div>`
+    }
+  </div>
+
+  <div class="card">
+    <div class="ct">Upload new agreement for comparison</div>
+    <div class="uz">
+      <div style="font-size:24px;color:var(--text3);margin-bottom:6px">&#8679;</div>
+      <div style="font-size:13px;font-weight:500">Drop PDF / DOCX here, or click to browse</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px">System will auto-compare against your standard templates</div>
+    </div>
+    <div style="margin-top:10px">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:3px">Analysing document... 62%</div>
+      <div class="dbar"><div class="dfill" style="width:62%"></div></div>
+    </div>
+  </div>`;
+}
+
+function pageHRRouting() {
+  return `
+  <div class="al i">&#8505; Clients with Payroll or HRSS services are automatically routed here. Assign a payroll officer to each client to complete setup.</div>
+  <div class="card">
+    <div class="ct">Pending payroll officer assignment</div>
+    <div class="rc">
+      <div class="av" style="width:34px;height:34px;background:#eff6ff;color:#2563eb">BL</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">BlueSky Payroll Ltd</div><div style="font-size:12px;color:var(--text2)">Payroll Service &bull; 45 headcount &bull; Start: 1 May 2026</div></div>
+      <select style="padding:6px 9px;border-radius:6px;border:1px solid var(--border2);font-size:12px;font-family:'DM Sans',sans-serif;min-width:160px"><option>Assign payroll officer</option><option>Tan Wei Ming</option><option>Nurul Huda</option><option>Chen Jia Yi</option></select>
+      <button class="btn sm primary" onclick="alert('Tan Wei Ming assigned to BlueSky Payroll Ltd. Email notification sent.')">Assign</button>
+    </div>
+    <div class="rc">
+      <div class="av" style="width:34px;height:34px;background:#f5f3ff;color:#7c3aed">MH</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">Meridian HR Group</div><div style="font-size:12px;color:var(--text2)">HRSS Service &bull; 120 headcount &bull; Start: 15 May 2026</div></div>
+      <select style="padding:6px 9px;border-radius:6px;border:1px solid var(--border2);font-size:12px;font-family:'DM Sans',sans-serif;min-width:160px"><option>Assign payroll officer</option><option>Tan Wei Ming</option><option>Nurul Huda</option><option>Chen Jia Yi</option></select>
+      <button class="btn sm primary" onclick="alert('Assigned! Email notification sent.')">Assign</button>
+    </div>
+    <div class="rc">
+      <div class="av" style="width:34px;height:34px;background:#f0fdfa;color:#0d9488">GS</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">GreenStar Holdings</div><div style="font-size:12px;color:var(--text2)">Payroll Service &bull; 18 headcount &bull; Start: 1 Jun 2026</div></div>
+      <select style="padding:6px 9px;border-radius:6px;border:1px solid var(--border2);font-size:12px;font-family:'DM Sans',sans-serif;min-width:160px"><option>Assign payroll officer</option><option>Tan Wei Ming</option><option>Nurul Huda</option><option>Chen Jia Yi</option></select>
+      <button class="btn sm primary" onclick="alert('Assigned! Email notification sent.')">Assign</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Payroll officer workload</div>
+    <table><thead><tr><th>Officer</th><th>Assigned clients</th><th>Total headcount</th><th>Status</th></tr></thead><tbody>
+      <tr><td>Tan Wei Ming</td><td>4 clients</td><td>148 pax</td><td><span class="pill p-pnd">Near capacity</span></td></tr>
+      <tr><td>Nurul Huda</td><td>3 clients</td><td>95 pax</td><td><span class="pill p-act">Available</span></td></tr>
+      <tr><td>Chen Jia Yi</td><td>2 clients</td><td>54 pax</td><td><span class="pill p-act">Available</span></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function pageNewHire(role) {
+  const isHRM = role === 'hrm';
+  const isPO = role === 'po';
+  return `
+  <div class="al i">&#8505; ${isHRM ? 'Hire packages submitted by hiring managers are routed here. Review and either approve or return for revision.' : 'These are the hire packages assigned to you for payroll check.'}</div>
+  <div class="card">
+    <div class="ct">New hire package review queue</div>
+    <table><thead><tr><th>Candidate</th><th>Client</th><th>Role</th><th>Package</th><th>Submitted by</th><th>Payroll check</th><th>Action</th></tr></thead><tbody>
+      <tr><td>Ahmad Faris</td><td>Apex Solutions</td><td>Ops Executive</td><td>$4,800/mo</td><td>John Tan</td><td><span class="pill p-act">Approved</span></td><td><button class="btn sm primary" onclick="alert('Sign-off letter sent to Ahmad Faris!')">Send sign-off</button></td></tr>
+      <tr><td>Li Mei Xuan</td><td>BlueSky Payroll</td><td>HR Analyst</td><td>$5,200/mo</td><td>Susan Ho</td><td><span class="pill p-pnd">Pending</span></td><td><button class="btn sm" onclick="alert('Package opened for review.')">Review</button></td></tr>
+      <tr><td>Pradeep Nair</td><td>Meridian HR</td><td>Payroll Exec</td><td>$3,500/mo</td><td>Alex Yeo</td><td><span class="pill p-pnd">Pending</span></td><td><button class="btn sm" onclick="alert('Package opened for review.')">Review</button></td></tr>
+      <tr><td>Jasmine Wong</td><td>Apex Solutions</td><td>Senior Exec</td><td>$6,800/mo</td><td>John Tan</td><td><span class="pill p-rev">In review</span></td><td><button class="btn sm">View</button></td></tr>
+      <tr><td>Kevin Ong</td><td>GreenStar Holdings</td><td>Admin Exec</td><td>$2,800/mo</td><td>Lim Wei</td><td><span class="pill p-drft">Draft</span></td><td><button class="btn sm">View</button></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function pageReminders() {
+  return `
+  <div class="al s">&#10003; Auto-reminders are active. Account managers are notified at 180, 90, and 30 days before agreement expiry.</div>
+  <div class="card">
+    <div class="ct">Reminder schedule</div>
+    <div class="g3">
+      <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius);text-align:center">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">First reminder</div>
+        <div style="font-size:20px;font-weight:600">180 days</div>
+        <div style="font-size:11px;color:var(--text3)">Initial renewal review</div>
+      </div>
+      <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius);text-align:center">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Second reminder</div>
+        <div style="font-size:20px;font-weight:600">90 days</div>
+        <div style="font-size:11px;color:var(--text3)">Follow-up escalation</div>
+      </div>
+      <div style="padding:12px;border:1px solid var(--red-border);border-radius:var(--radius);text-align:center;background:var(--red-bg)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Final reminder</div>
+        <div style="font-size:20px;font-weight:600;color:var(--red)">30 days</div>
+        <div style="font-size:11px;color:var(--red)">Urgent — management alert</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Upcoming renewals</div>
+    <div class="dl">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">SunBridge Corp</div><div style="font-size:12px;color:var(--text2)">BPO Service &bull; Account mgr: Sarah Ang</div></div>
+      <div style="font-size:12px;color:var(--text2);margin-right:10px">Expires 30 Jun 2026</div>
+      <span class="dk d9">78 days</span>
+      <button class="btn sm" style="margin-left:8px" onclick="alert('Reminder sent to Sarah Ang!')">Remind now</button>
+    </div>
+    <div class="dl">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">TechPath Pte Ltd</div><div style="font-size:12px;color:var(--text2)">HRSS Service &bull; Account mgr: James Lim</div></div>
+      <div style="font-size:12px;color:var(--text2);margin-right:10px">Expires 15 Jul 2026</div>
+      <span class="dk d9">93 days</span>
+      <button class="btn sm" style="margin-left:8px" onclick="alert('Reminder sent to James Lim!')">Remind now</button>
+    </div>
+    <div class="dl">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">Nova Staffing</div><div style="font-size:12px;color:var(--text2)">Recruitment Service &bull; Account mgr: Priya Kumar</div></div>
+      <div style="font-size:12px;color:var(--text2);margin-right:10px">Expires 31 Aug 2026</div>
+      <span class="dk d18">140 days</span>
+      <button class="btn sm" style="margin-left:8px" onclick="alert('Reminder sent to Priya Kumar!')">Remind now</button>
+    </div>
+    <div class="dl">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">Crestline Holdings</div><div style="font-size:12px;color:var(--text2)">BPO Service &bull; Account mgr: Sarah Ang</div></div>
+      <div style="font-size:12px;color:var(--text2);margin-right:10px">Expires 30 Sep 2026</div>
+      <span class="dk d18">170 days</span>
+      <button class="btn sm" style="margin-left:8px" onclick="alert('Reminder sent to Sarah Ang!')">Remind now</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Reminder log</div>
+    <table><thead><tr><th>Client</th><th>Reminder type</th><th>Sent to</th><th>Sent date</th><th>Response</th></tr></thead><tbody>
+      <tr><td>SunBridge Corp</td><td>90-day auto</td><td>Sarah Ang</td><td>3 Apr 2026</td><td><span class="pill p-act">Acknowledged</span></td></tr>
+      <tr><td>TechPath Pte Ltd</td><td>180-day auto</td><td>James Lim</td><td>28 Jan 2026</td><td><span class="pill p-pnd">In discussion</span></td></tr>
+      <tr><td>Crestline Holdings</td><td>180-day auto</td><td>Sarah Ang</td><td>12 Apr 2026</td><td><span class="pill p-drft">No response</span></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function pageApprovals() {
+  return `
+  <div class="al d">&#9888; 2 agreement deviations require your approval. Contracts cannot be executed until approved.</div>
+  <div class="approval-item">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="font-size:14px;font-weight:600">Apex Solutions Pte Ltd — BPO Agreement</div>
+        <span class="pill p-rev">Awaiting approval</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Submitted for approval by Sarah Ang &bull; 13 Apr 2026 &bull; Match: 78%</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px">Deviations requiring approval:</div>
+      <div style="display:flex;gap:10px;margin-bottom:8px">
+        <div style="flex:1"><div class="dlbl">Client version</div><div class="dbox dold">Liability cap: 1x annual fees. Consequential loss excluded in all cases.</div></div>
+        <div style="flex:1"><div class="dlbl">Standard template</div><div class="dbox dnew">Liability cap: 3x annual fees. Consequential loss to direct damages only.</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <div style="flex:1"><div class="dlbl">Client version</div><div class="dbox dold">Termination notice: 30 days without cause.</div></div>
+        <div style="flex:1"><div class="dlbl">Standard template</div><div class="dbox dnew">Termination notice: 90 days without cause.</div></div>
+      </div>
+      <div class="approval-actions">
+        <button class="btn primary" onclick="alert('Approved! Sarah Ang and the client will be notified. Contract can now proceed.')">Approve deviations</button>
+        <button class="btn danger" onclick="alert('Rejected. Sarah Ang has been notified to revert to standard template.')">Reject — use standard</button>
+        <button class="btn" onclick="alert('Comment sent to Sarah Ang for clarification.')">Request clarification</button>
+      </div>
+    </div>
+  </div>
+  <div class="approval-item">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="font-size:14px;font-weight:600">Meridian HR Group — HRSS Agreement</div>
+        <span class="pill p-rev">Awaiting approval</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Submitted for approval by James Lim &bull; 12 Apr 2026 &bull; Match: 91%</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px">Deviations requiring approval:</div>
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <div style="flex:1"><div class="dlbl">Client version</div><div class="dbox dold">IP created during engagement vests with client upon full payment.</div></div>
+        <div style="flex:1"><div class="dlbl">Standard template</div><div class="dbox dnew">IP remains with service provider unless agreed in writing.</div></div>
+      </div>
+      <div class="approval-actions">
+        <button class="btn primary" onclick="alert('Approved! James Lim and the client will be notified.')">Approve deviations</button>
+        <button class="btn danger" onclick="alert('Rejected. James Lim has been notified to revert to standard template.')">Reject — use standard</button>
+        <button class="btn" onclick="alert('Comment sent to James Lim for clarification.')">Request clarification</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pageMyWork() {
+  return `
+  <div class="al s">&#10003; You are currently assigned to 4 active payroll clients.</div>
+  <div class="card">
+    <div class="ct">My assigned clients</div>
+    <table><thead><tr><th>Client</th><th>Service</th><th>Headcount</th><th>Next payroll run</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      <tr><td><strong>BlueSky Payroll Ltd</strong></td><td>Payroll Service</td><td>45</td><td>28 Apr 2026</td><td><span class="pill p-act">Active</span></td><td><button class="btn sm">Open</button></td></tr>
+      <tr><td><strong>GreenStar Holdings</strong></td><td>Payroll Service</td><td>18</td><td>30 Apr 2026</td><td><span class="pill p-act">Active</span></td><td><button class="btn sm">Open</button></td></tr>
+      <tr><td><strong>Apex Solutions Pte Ltd</strong></td><td>BPO Service</td><td>85</td><td>28 Apr 2026</td><td><span class="pill p-act">Active</span></td><td><button class="btn sm">Open</button></td></tr>
+      <tr><td><strong>Pinnacle Recruit Co</strong></td><td>Recruitment</td><td>—</td><td>—</td><td><span class="pill p-teal">Setup pending</span></td><td><button class="btn sm">Open</button></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function pageMySubmit() {
+  return `
+  <div class="card">
+    <div class="ct">My hire package submissions</div>
+    <table><thead><tr><th>Candidate</th><th>Client</th><th>Role</th><th>Package</th><th>Submitted</th><th>Payroll check</th><th>Status</th></tr></thead><tbody>
+      <tr><td>Ahmad Faris</td><td>Apex Solutions</td><td>Ops Executive</td><td>$4,800/mo</td><td>8 Apr 2026</td><td><span class="pill p-act">Approved</span></td><td><span class="pill p-teal">Ready to sign</span></td></tr>
+      <tr><td>Li Mei Xuan</td><td>BlueSky Payroll</td><td>HR Analyst</td><td>$5,200/mo</td><td>11 Apr 2026</td><td><span class="pill p-pnd">In review</span></td><td><span class="pill p-pnd">Pending</span></td></tr>
+      <tr><td>Jasmine Wong</td><td>Apex Solutions</td><td>Senior Exec</td><td>$6,800/mo</td><td>13 Apr 2026</td><td><span class="pill p-rev">In review</span></td><td><span class="pill p-rev">Reviewing</span></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function pageSubmitPkg() {
+  return `
+  <div class="al i">&#8505; Once submitted, this package will be routed to the assigned payroll officer for review before the offer letter is generated and sent for sign-off.</div>
+  <div class="card">
+    <div class="ct">Candidate details</div>
+    <div class="g2" style="gap:12px">
+      <div class="fg"><label>Candidate full name *</label><input placeholder="Full legal name"/></div>
+      <div class="fg"><label>NRIC / FIN *</label><input placeholder="e.g. S1234567A"/></div>
+      <div class="fg"><label>Role / job title *</label><input placeholder="e.g. Operations Executive"/></div>
+      <div class="fg"><label>Department</label><input placeholder="e.g. Operations"/></div>
+      <div class="fg"><label>Client company *</label><select><option>Select client</option><option>Apex Solutions Pte Ltd</option><option>BlueSky Payroll Ltd</option><option>Meridian HR Group</option></select></div>
+      <div class="fg"><label>Start date *</label><input type="date"/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Compensation package</div>
+    <div class="g2" style="gap:12px">
+      <div class="fg"><label>Basic salary (monthly) *</label><input placeholder="e.g. 4800"/></div>
+      <div class="fg"><label>Variable bonus</label><input placeholder="e.g. 1 month AWS"/></div>
+      <div class="fg"><label>CPF contribution</label><select><option>Standard (employee + employer)</option><option>Employee only</option><option>Exempt</option></select></div>
+      <div class="fg"><label>Notice period</label><select><option>1 month</option><option>2 months</option><option>3 months</option></select></div>
+      <div class="fg"><label>Annual leave (days)</label><input placeholder="e.g. 14"/></div>
+      <div class="fg"><label>Probation period</label><select><option>3 months</option><option>6 months</option><option>None</option></select></div>
+      <div class="fg" style="grid-column:1/-1"><label>Additional allowances / benefits</label><textarea rows="2" placeholder="Transport allowance, phone allowance, medical coverage..."></textarea></div>
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>
